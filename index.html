@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#103b30">
+
+    <title>نور القرآن | المصحف الشريف</title>
+
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/style.css">
+
+</head>
+
+<body>
+
+<header class="top">
+
+    <div class="brand">
+        <span class="mark">۞</span>
+
+        <div>
+            <b>نور القرآن</b>
+            <small>المصحف الشريف</small>
+        </div>
+    </div>
+
+    <div>
+        <button id="theme" class="ghost">الوضع الليلي</button>
+        <button id="fontMinus" class="ghost">A−</button>
+        <button id="fontPlus" class="ghost">A+</button>
+    </div>
+
+</header>
+
+<section class="hero">
+
+    <p>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+
+    <h1>القرآن الكريم</h1>
+
+    <span>تلاوة • تدبر • حفظ • تفسير</span>
+
+</section>
+
+<main class="layout">
+
+    <!-- قائمة السور -->
+
+    <aside class="panel side">
+
+        <h2>فهرس المصحف</h2>
+
+        <input
+            id="search"
+            placeholder="ابحث عن سورة"
+        >
+
+        <div class="filter-row">
+
+            <button class="filter active" data-mode="surah">
+                السور
+            </button>
+
+            <button class="filter" data-mode="juz">
+                الأجزاء
+            </button>
+
+            <button class="filter" data-mode="saved">
+                المحفوظات
+            </button>
+
+        </div>
+
+        <div id="catalog" class="catalog">
+            جارٍ تحميل السور...
+        </div>
+
+    </aside>
+
+    <!-- المصحف -->
+
+    <section class="panel main">
+
+        <div class="reader-head">
+
+            <div>
+                <h2 id="title">اختر سورة للبدء</h2>
+                <p id="meta">القرآن الكريم</p>
+            </div>
+
+            <div class="reader-actions">
+
+                <select id="reciter">
+
+                    <option value="ar.alafasy">
+                        مشاري العفاسي
+                    </option>
+
+                    <option value="ar.abdulbasit">
+                        عبدالباسط عبدالصمد
+                    </option>
+
+                    <option value="ar.husary">
+                        محمود خليل الحصري
+                    </option>
+
+                    <option value="ar.minshawi">
+                        محمد صديق المنشاوي
+                    </option>
+
+                    <option value="ar.mahermuaiqly">
+                        ماهر المعيقلي
+                    </option>
+
+                    <option value="ar.abdurrahmaansudais">
+                        عبدالرحمن السديس
+                    </option>
+
+                </select>
+
+                <button id="playSurah">
+                    ▶ تشغيل التلاوة
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="bism" class="bism" hidden>
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+        </div>
+
+        <div id="verses" class="verses">
+
+            <div class="empty">
+                اختر سورة من القائمة.
+            </div>
+
+        </div>
+
+        <!-- مشغل الصوت -->
+
+        <div class="audio panel-soft">
+
+            <b>مشغل التلاوة</b>
+
+            <div id="audioInfo" class="muted">
+                حدد آية ثم اختر طريقة التشغيل.
+            </div>
+
+            <audio id="player" controls></audio>
+
+        </div>
+
+        <!-- التفسير والتسميع -->
+
+        <div class="tools panel-soft">
+
+            <b>التفسير والتسميع</b>
+
+            <div class="tool-buttons">
+
+                <button id="tafsirBtn" class="subtle">
+                    تفسير الآية
+                </button>
+
+                <button id="copyBtn" class="subtle">
+                    نسخ الآية
+                </button>
+
+                <button id="saveBtn" class="subtle">
+                    حفظ / إزالة الآية
+                </button>
+
+                <button id="recordBtn" class="subtle">
+                    ● تسجيل قراءتي
+                </button>
+
+                <button id="stopBtn" class="subtle" disabled>
+                    إيقاف التسجيل
+                </button>
+
+                <button id="recognizeBtn" class="subtle">
+                    تسميع صوتي تجريبي
+                </button>
+
+            </div>
+
+            <div id="tafsir" class="tafsir" hidden>
+
+                <h3>التفسير الميسر</h3>
+
+                <p id="tafsirText"></p>
+
+            </div>
+
+            <div id="recordMsg" class="muted">
+                التسجيل يحتاج إذن الميكروفون واتصالاً آمناً HTTPS.
+            </div>
+
+            <audio id="myAudio" controls hidden></audio>
+
+            <div id="recognition" class="muted"></div>
+
+        </div>
+
+        <!-- التنقل بين السور -->
+
+        <div class="bottom-nav">
+
+            <button id="prev" class="subtle">
+                السورة السابقة
+            </button>
+
+            <button id="next" class="subtle">
+                السورة التالية
+            </button>
+
+        </div>
+
+        <p class="note">
+            تُحمّل النصوص والتفاسير والتلاوات من خدمة خارجية؛ يلزم الإنترنت.
+            التسميع الآلي تجريبي ولا يصحح التجويد.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+
+    ﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾
+
+    <small>نور القرآن</small>
+
+</footer>
+
+<!-- نافذة اختيار التشغيل -->
+
+<div id="playChoice" class="choice-backdrop" hidden>
+
+    <div class="choice-box">
+
+        <h3>اختر طريقة الاستماع</h3>
+
+        <button id="playSelectedAyah">
+            ▶ تشغيل الآية المحددة
+        </button>
+
+        <button id="playSelectedSurah">
+            ۞ تشغيل السورة كاملة
+        </button>
+
+        <button id="closeChoice" class="subtle">
+            إلغاء
+        </button>
+
+    </div>
+
+</div>
+
+<script src="/app.js"></script>
+
+</body>
+</html>
