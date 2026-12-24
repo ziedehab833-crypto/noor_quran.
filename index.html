@@ -130,6 +130,35 @@ button:active {
   margin-top: 12px;
 }
 
+.option-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.option-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.option-row input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.small-note {
+  color: #6d786f;
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+.dark .small-note {
+  color: #bdc9c0;
+}
+
 #status {
   color: #176b48;
   font-size: 14px;
@@ -193,12 +222,28 @@ footer {
     <label>اختر القارئ</label>
     <select id="reciterSelect">
       <option value="ar.alafasy">مشاري العفاسي</option>
-      <option value="ar.abdulbasitmurattal">عبد الباسط عبد الصمد</option>
-      <option value="ar.husary">محمود خليل الحصري</option>
-      <option value="ar.minshawi">محمد صديق المنشاوي</option>
+      <option value="ar.abdulbasitmurattal">عبد الباسط عبد الصمد (مرتل)</option>
+      <option value="ar.abdulsamad">عبد الباسط عبد الصمد (مجود)</option>
+      <option value="ar.husary">محمود خليل الحصري (مرتل)</option>
+      <option value="ar.husarymujawwad">محمود خليل الحصري (مجود)</option>
+      <option value="ar.minshawi">محمد صديق المنشاوي (مرتل)</option>
+      <option value="ar.minshawimujawwad">محمد صديق المنشاوي (مجود)</option>
       <option value="ar.mahermuaiqly">ماهر المعيقلي</option>
       <option value="ar.abdurrahmaansudais">عبد الرحمن السديس</option>
+      <option value="ar.saoodshuraym">سعود الشريم</option>
+      <option value="ar.muhammadayyoub">محمد أيوب</option>
+      <option value="ar.muhammadjibreel">محمد جبريل</option>
     </select>
+
+    <label>اختر كتاب التفسير</label>
+    <select id="tafsirSelect">
+      <option value="ar.muyassar">التفسير الميسر</option>
+      <option value="ar.jalalayn">تفسير الجلالين</option>
+      <option value="ar.qurtubi">تفسير القرطبي</option>
+      <option value="ar.ibnkathir">تفسير ابن كثير</option>
+      <option value="ar.tabari">تفسير الطبري</option>
+    </select>
+    <p class="small-note">قد تختلف الكتب المتاحة حسب مصدر البيانات؛ إذا لم يتوفر كتاب معين ستظهر رسالة بذلك.</p>
 
     <label>ابحث عن آية</label>
     <input id="searchInput" placeholder="اكتب كلمة للبحث في السورة...">
@@ -217,7 +262,7 @@ footer {
   </div>
 
   <div class="panel">
-    <h3>مشغل القرآن الكريم</h3>
+    <h3>مشغل القرآن الكريم والتسميع</h3>
 
     <audio id="player" controls preload="auto" playsinline></audio>
 
@@ -227,6 +272,11 @@ footer {
       <button onclick="nextAyah()">التالي</button>
     </div>
 
+    <div class="option-row" id="playModeOptions">
+      <label><input type="radio" name="playMode" id="autoNextSurah" value="auto" checked> تشغيل السورة التالية تلقائياً</label>
+      <label><input type="radio" name="playMode" id="repeatAyah" value="ayah"> تكرار الآية الحالية</label>
+      <label><input type="radio" name="playMode" id="repeatSurah" value="surah"> تكرار السورة من البداية</label>
+    </div>
     <p id="status">جاهز للتشغيل</p>
   </div>
 
@@ -255,6 +305,7 @@ const versesBox = document.getElementById("verses");
 const player = document.getElementById("player");
 const statusBox = document.getElementById("status");
 const tafsirBox = document.getElementById("tafsir");
+const tafsirSelect = document.getElementById("tafsirSelect");
 
 let currentSurah = null;
 let ayahs = [];
@@ -298,6 +349,7 @@ async function loadSurah(number) {
 
   try {
     currentSurah = Number(number);
+    surahSelect.value = String(currentSurah);
 
     const data = await getJSON(
       API + "/surah/" + currentSurah + "/quran-uthmani"
@@ -358,13 +410,13 @@ async function showTafsir(ayahNumber) {
 
   try {
     const data = await getJSON(
-      API + "/ayah/" + ayahNumber + "/ar.muyassar"
+      API + "/ayah/" + ayahNumber + "/" + encodeURIComponent(tafsirSelect.value)
     );
 
     tafsirBox.textContent = data.text;
 
   } catch {
-    tafsirBox.textContent = "تعذر تحميل التفسير حالياً.";
+    tafsirBox.textContent = "هذا الكتاب غير متاح حالياً من مصدر البيانات. جرّب كتاباً آخر من القائمة.";
   }
 }
 
@@ -455,17 +507,42 @@ function clearHighlight() {
     });
 }
 
-player.addEventListener("ended", () => {
+player.addEventListener("ended", async () => {
   if (!playlist.length) return;
+
+  // تكرار الآية الحالية عند تفعيل الاختيار.
+  if (document.getElementById("repeatAyah").checked) {
+    playCurrent(playToken);
+    return;
+  }
 
   currentIndex++;
 
   if (currentIndex < playlist.length) {
     playCurrent(playToken);
-  } else {
-    statusBox.textContent = "انتهت التلاوة";
-    clearHighlight();
+    return;
   }
+
+  // تكرار السورة كاملة دائماً من أول آية، حتى لو بدأ المستخدم بالضغط على آية منفردة.
+  if (document.getElementById("repeatSurah").checked) {
+    playlist = ayahs.map((_, index) => index);
+    currentIndex = 0;
+    playCurrent(playToken);
+    return;
+  }
+
+  const nextSurah = Number(currentSurah) + 1;
+  if (document.getElementById("autoNextSurah").checked && nextSurah <= 114) {
+    statusBox.textContent = "انتهت السورة، جاري تحميل السورة التالية...";
+    await loadSurah(nextSurah);
+    if (Number(currentSurah) === nextSurah && ayahs.length) {
+      playSurah();
+    }
+    return;
+  }
+
+  statusBox.textContent = "انتهت التلاوة";
+  clearHighlight();
 });
 
 function stopPlaylist() {
